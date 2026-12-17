@@ -1,0 +1,63 @@
+plugins {
+ id 'java'
+ id 'net.neoforged.moddev.legacyforge' version '2.0.141'
+}
+def minecraftVersion = providers.gradleProperty('minecraftVersion').getOrElse('1.19.2')
+def forgeVersions = ['1.18':'38.0.17', '1.18.1':'39.1.2', '1.18.2':'40.3.12', '1.19':'41.1.0', '1.19.1':'42.0.9', '1.19.2':'43.5.2', '1.19.3':'44.1.23', '1.19.4':'45.4.5']
+if (!forgeVersions.containsKey(minecraftVersion)) throw new GradleException('Supported minecraftVersion: ' + forgeVersions.keySet())
+group = 'io.github.nutant.enchantmentlevelswitcher'
+version = "${minecraftVersion}-26.12.1-forge"
+base { archivesName = 'EnchantmentLevelSwitcher' }
+jar { manifest.attributes('Implementation-Version': project.version) }" }
+layout.buildDirectory = file("build/${minecraftVersion}")
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+legacyForge {
+ version = "${minecraftVersion}-${forgeVersions[minecraftVersion]}"
+ mods { enchantmentlevelswitcher { sourceSet sourceSets.main } }
+}
+// Materialize the shared implementation, replacing only version-specific client APIs.
+def prepareLegacySources = tasks.register('prepareLegacySources') {
+ inputs.dir('../forge/src/main/java')
+ inputs.dir('src/main/java')
+ inputs.property('minecraftVersion', minecraftVersion)
+ outputs.dir(layout.buildDirectory.dir('generated/sources/legacy'))
+ doLast {
+  copy { from '../forge/src/main/java'; exclude '**/SwitcherScreen.java'; into layout.buildDirectory.dir('generated/sources/legacy') }
+  copy { from 'src/main/java'; into layout.buildDirectory.dir('generated/sources/legacy') }
+  if (minecraftVersion in ['1.19.3', '1.19.4']) {
+   def screen = layout.buildDirectory.file('generated/sources/legacy/io/github/nutant/enchantmentlevelswitcher/forge/SwitcherScreen.java').get().asFile
+   screen.setText(screen.getText('UTF-8').replace('return new Button(x,y,w,h,text,action);', 'return Button.builder(text,action).bounds(x,y,w,h).build();'), 'UTF-8')
+  }
+  if (minecraftVersion.startsWith('1.18')) {
+   fileTree(layout.buildDirectory.dir('generated/sources/legacy')).matching { include '**/*.java' }.each { f ->
+    def text = f.getText('UTF-8').replace('Component.translatable(', 'new net.minecraft.network.chat.TranslatableComponent(').replace('Component.literal(', 'new net.minecraft.network.chat.TextComponent(')
+    text = text.replace('import net.minecraftforge.client.event.RegisterKeyMappingsEvent;', 'import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;\nimport net.minecraftforge.client.ClientRegistry;')
+    text = text.replace('register(RegisterKeyMappingsEvent event){event.register(OPEN);}', 'register(FMLClientSetupEvent event){event.enqueueWork(()->ClientRegistry.registerKeyBinding(OPEN));}')
+    if (f.name == 'SwitcherNetwork.java') {
+     text = text.replace('.consumerMainThread(', '.consumer(onMainThread(').replace('}).add();', '})).add();').replace('ClientEvents.receive(p))).add();', 'ClientEvents.receive(p)))).add();')
+     text = text.replace('    private static void send(', '    private static <T> java.util.function.BiConsumer<T, java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context>> onMainThread(java.util.function.BiConsumer<T, java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context>> handler) { return (packet, context) -> { context.get().enqueueWork(() -> handler.accept(packet, context)); context.get().setPacketHandled(true); }; }\n    private static void send(')
+    }
+    f.setText(text, 'UTF-8')
+   }
+  }
+ }
+}
+sourceSets.main.java.srcDirs = [layout.buildDirectory.dir('generated/sources/legacy')]
+sourceSets.main.resources.srcDirs = ['src/main/resources']
+tasks.named('compileJava') { dependsOn prepareLegacySources }
+sourceSets.test.java.srcDirs = ['../forge/src/test/java']
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+tasks.register('coreTest', JavaExec) {
+ dependsOn testClasses
+ classpath = sourceSets.test.runtimeClasspath
+ mainClass = 'io.github.nutant.enchantmentlevelswitcher.forge.CoreTest'
+}
+tasks.named('check') { dependsOn 'coreTest' }
+tasks.named('processResources') {
+ from('../forge/src/main/resources') { exclude 'META-INF/mods.toml' }
+ filesMatching('META-INF/mods.toml') { expand file: [jarVersion: project.version], minecraftVersion: minecraftVersion, forgeVersion: forgeVersions[minecraftVersion], loaderVersion: forgeVersions[minecraftVersion].tokenize('.')[0] }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 17 }
+
+tasks.named('processResources') { inputs.property 'modVersion', project.version }

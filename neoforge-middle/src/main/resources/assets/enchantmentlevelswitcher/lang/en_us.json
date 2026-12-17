@@ -1,0 +1,17 @@
+{
+ "key.enchantmentlevelswitcher.open":"Open Enchantment Level Switcher",
+ "key.categories.enchantmentlevelswitcher":"Enchantment Level Switcher",
+ "screen.enchantmentlevelswitcher.title":"Enchantment Level Switcher",
+ "screen.enchantmentlevelswitcher.current":"Current (%s)",
+ "screen.enchantmentlevelswitcher.deleted":"Deleted / Restorable (%s)",
+ "screen.enchantmentlevelswitcher.normal":"Item enchantments",
+ "screen.enchantmentlevelswitcher.stored":"Stored enchantments",
+ "screen.enchantmentlevelswitcher.lower":"Lower 1",
+ "screen.enchantmentlevelswitcher.delete":"Delete",
+ "screen.enchantmentlevelswitcher.restore":"Restore",
+ "screen.enchantmentlevelswitcher.unknown":"Unknown enchantment; restore disabled",
+ "screen.enchantmentlevelswitcher.unknown_name":"Unknown enchantment",
+ "tooltip.enchantmentlevelswitcher.deleted":"%s: deleted (original %s)",
+ "tooltip.enchantmentlevelswitcher.modified":"Modified by Enchantment Level Switcher:",
+ "tooltip.enchantmentlevelswitcher.entry":"%s: %s → %s"
+}

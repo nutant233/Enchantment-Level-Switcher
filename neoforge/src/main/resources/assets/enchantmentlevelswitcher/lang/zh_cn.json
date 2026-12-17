@@ -1,0 +1,18 @@
+{
+ "key.enchantmentlevelswitcher.open":"打开附魔调整",
+ "key.categories.enchantmentlevelswitcher":"附魔调整",
+ "screen.enchantmentlevelswitcher.title":"附魔调整",
+ "screen.enchantmentlevelswitcher.current":"当前附魔（%s）",
+ "screen.enchantmentlevelswitcher.deleted":"已删除／可恢复（%s）",
+ "screen.enchantmentlevelswitcher.normal":"物品附魔",
+ "screen.enchantmentlevelswitcher.stored":"存储附魔",
+ "screen.enchantmentlevelswitcher.lower":"降低一级",
+ "screen.enchantmentlevelswitcher.delete":"删除",
+ "screen.enchantmentlevelswitcher.restore":"恢复",
+ "screen.enchantmentlevelswitcher.unknown":"未知附魔，禁止恢复",
+ "screen.enchantmentlevelswitcher.unknown_name":"未知附魔",
+ "tooltip.enchantmentlevelswitcher.current":"%s：%s",
+ "tooltip.enchantmentlevelswitcher.deleted":"%s：已删除（原始等级 %s）",
+ "tooltip.enchantmentlevelswitcher.modified":"附魔调整记录：",
+ "tooltip.enchantmentlevelswitcher.entry":"%s：%s → %s"
+}

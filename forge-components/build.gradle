@@ -1,0 +1,24 @@
+plugins { id 'java'; id 'net.minecraftforge.gradle' version '[7.0.3,8)' }
+group='io.github.nutant.enchantmentlevelswitcher'
+version = "1.20.6-26.12.1-forge"
+base { archivesName = 'EnchantmentLevelSwitcher' }
+jar { manifest.attributes('Implementation-Version': project.version) }
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+minecraft {
+ mappings channel:'official',version:'1.20.6'
+ runs { configureEach { workingDir=layout.projectDirectory.dir('run') }; register('client'); register('server') { args '--nogui' } }
+}
+repositories { minecraft.mavenizer(it); maven fg.forgeMaven; maven fg.minecraftLibsMaven; mavenCentral() }
+dependencies { implementation minecraft.dependency('net.minecraftforge:forge:1.20.6-50.2.15') }
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.release=21 }
+tasks.register('coreTest',JavaExec) { dependsOn testClasses; classpath=sourceSets.test.runtimeClasspath; mainClass='io.github.nutant.enchantmentlevelswitcher.forge.CoreTest' }
+tasks.register('levelGuardTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.nutant.enchantmentlevelswitcher.forge.LevelGuardTest'
+}
+tasks.named('check') { dependsOn 'coreTest', 'levelGuardTest' }
+
+tasks.named('processResources') { filesMatching('META-INF/mods.toml') { expand file: [jarVersion: project.version] } }
+
+tasks.named('processResources') { inputs.property 'modVersion', project.version }

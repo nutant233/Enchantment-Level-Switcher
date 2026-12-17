@@ -1,0 +1,41 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.150' }
+group = 'io.github.nutant.enchantmentlevelswitcher'
+def targets = new groovy.json.JsonSlurper().parse(file('../versions.json')).neoForgeTargets
+def mc = providers.gradleProperty('minecraftVersion').getOrElse('1.21.5')
+def neo = targets[mc]
+if (!(mc in ['1.21.5','1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11']) || neo == null) throw new GradleException("Unsupported middle target: ${mc}")
+version = "${mc}-26.12.1-neoforge"
+base { archivesName = 'EnchantmentLevelSwitcher' }
+jar { manifest.attributes('Implementation-Version': project.version) }" }
+layout.buildDirectory = file("build/${mc}")
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories { mavenCentral() }
+neoForge {
+ version = neo
+ runs { client { client() }; server { server(); programArgument '--nogui' } }
+ mods { enchantmentlevelswitcher { sourceSet sourceSets.main } }
+}
+def generatedJava = layout.buildDirectory.dir('generated/middleJava')
+def prepareJava = tasks.register('prepareMiddleJava', Sync) {
+ from('src/main/java')
+ into(generatedJava)
+ inputs.property('minecraftVersion', mc)
+ filter { String line ->
+  if (mc != '1.21.5') line = line.replace(',bus=EventBusSubscriber.Bus.MOD', '').replace('import net.neoforged.neoforge.network.PacketDistributor;', 'import net.neoforged.neoforge.client.network.ClientPacketDistributor;').replace('PacketDistributor.sendToServer(', 'ClientPacketDistributor.sendToServer(')
+  // Server-only networking keeps its common distributor.
+  line
+ }
+ eachFile { details -> if (details.name == 'SwitcherMod.java') details.filter { String line -> line.replace('import net.neoforged.neoforge.client.network.ClientPacketDistributor;', 'import net.neoforged.neoforge.network.PacketDistributor;') } }
+}
+sourceSets.main.java.setSrcDirs([generatedJava])
+tasks.named('compileJava') { dependsOn prepareJava }
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('processResources') { inputs.property 'minecraftVersion', mc; inputs.property 'neoVersion', neo; filesMatching('META-INF/neoforge.mods.toml') { expand(minecraftVersion:mc, neoVersion:neo) } }
+tasks.register('dataTest', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'io.github.nutant.enchantmentlevelswitcher.DataTest' }
+tasks.named('check') { dependsOn 'dataTest' }
+
+tasks.named('processResources') { filesMatching('META-INF/mods.toml') { expand file: [jarVersion: project.version] } }
+
+tasks.named('processResources') { inputs.property 'modVersion', project.version }

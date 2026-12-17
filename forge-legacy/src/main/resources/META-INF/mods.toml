@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[${loaderVersion},)"
+license="MIT"
+[[mods]]
+modId="enchantmentlevelswitcher"
+version="${file.jarVersion}"
+displayName="Enchantment Level Switcher"
+description="Hold an enchanted item in your main hand and press G to lower or remove individual enchantments. Restore their original levels at any time, even after removal."
+[[dependencies.enchantmentlevelswitcher]]
+modId="forge"
+mandatory=true
+versionRange="[${forgeVersion},)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.enchantmentlevelswitcher]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraftVersion}]"
+ordering="NONE"
+side="BOTH"

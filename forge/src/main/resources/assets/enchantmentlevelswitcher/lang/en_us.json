@@ -1,0 +1,20 @@
+{
+  "key.enchantmentlevelswitcher.open": "Edit main-hand enchantments",
+  "key.categories.enchantmentlevelswitcher": "Enchantment Level Switcher",
+  "screen.enchantmentlevelswitcher.title": "Enchantment Level Switcher",
+  "screen.enchantmentlevelswitcher.hint": "Main hand only · Scroll to see more · Changes apply immediately",
+  "screen.enchantmentlevelswitcher.current": "Current enchantments",
+  "screen.enchantmentlevelswitcher.deleted": "Deleted · restorable",
+  "screen.enchantmentlevelswitcher.original": "Original level %s",
+  "screen.enchantmentlevelswitcher.currentLevel": "Level %s",
+  "screen.enchantmentlevelswitcher.level": "Level %s · Original %s",
+  "button.enchantmentlevelswitcher.lower": "−1",
+  "button.enchantmentlevelswitcher.delete": "Delete",
+  "button.enchantmentlevelswitcher.restore": "Restore",
+  "list.enchantmentlevelswitcher.Enchantments": "Enchantments",
+  "list.enchantmentlevelswitcher.StoredEnchantments": "Stored enchantments",
+  "enchantment.enchantmentlevelswitcher.unknown": "Unknown enchantment",
+  "tooltip.enchantmentlevelswitcher.deleted": "Deleted: %s (original level %s)",
+  "tooltip.enchantmentlevelswitcher.changed": "Edited: %s %s → %s (%s)",
+  "message.enchantmentlevelswitcher.stale": "Item or selected slot changed. Reopen the switcher."
+}

@@ -1,0 +1,14 @@
+.gradle/
+**/build/
+**/run/
+.idea/
+*.iml
+
+build-*/
+run-*/
+logs/
+*.log
+/dist/
+/release/
+/tools/build-status.json
+/forge-components/net/

@@ -1,0 +1,58 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+}
+group = 'io.github.nutant.enchantmentlevelswitcher'
+def mcVersion = providers.gradleProperty('minecraftVersion').get()
+def targets = ['1.20.2':'48.1.0', '1.20.3':'49.0.2', '1.20.4':'49.2.13']
+layout.buildDirectory = file("build-${mcVersion}")
+version = "${mcVersion}-26.12.1-forge"
+base { archivesName = 'EnchantmentLevelSwitcher' }
+jar { manifest.attributes('Implementation-Version': project.version) }" }
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+minecraft {
+    mappings channel: 'official', version: mcVersion
+    copyIdeResources = true
+    runs {
+        configureEach { workingDirectory project.file("run-${mcVersion}"); mods { enchantmentlevelswitcher { source sourceSets.main } } }
+        client {}
+        server { args '--nogui' }
+    }
+}
+dependencies { minecraft "net.minecraftforge:forge:${mcVersion}-${targets[mcVersion]}" }
+def generated = layout.buildDirectory.dir('generated/adapter')
+def adapt = tasks.register('adaptSources', Copy) {
+    from 'src/main/java'
+    inputs.file('build-modern.gradle')
+    into generated
+    filter { line ->
+        line.replace('mouseScrolled(double x,double y,double delta)', 'mouseScrolled(double x,double y,double horizontal,double delta)')
+            .replace('renderBackground(g);', 'renderBackground(g,mouseX,mouseY,partialTick);')
+            .replace('net.minecraftforge.network.simple.SimpleChannel', 'net.minecraftforge.network.SimpleChannel')
+            .replace('NetworkRegistry.newSimpleChannel(', 'ChannelBuilder.named(')
+            .replace('new ResourceLocation(EnchantmentLevelSwitcher.ID,"main"),()->"1","1"::equals,"1"::equals);', 'new ResourceLocation(EnchantmentLevelSwitcher.ID,"main")).networkProtocolVersion(1).simpleChannel();')
+            .replace('c.get().getSender()', 'c.getSender()')
+            .replace('CHANNEL.send(PacketDistributor.PLAYER.with(()->p),s)', 'CHANNEL.send(s,PacketDistributor.PLAYER.with(p))')
+            .replace('CHANNEL.sendToServer(', 'CHANNEL.send(')
+            .replace('new Open());', 'new Open(),PacketDistributor.SERVER.noArg());')
+            .replace('new Edit(token,list,id,action.ordinal()));', 'new Edit(token,list,id,action.ordinal()),PacketDistributor.SERVER.noArg());')
+            .replace('new Close(token));', 'new Close(token),PacketDistributor.SERVER.noArg());')
+    }
+}
+sourceSets.main.java.setSrcDirs([generated])
+tasks.named('compileJava') { dependsOn adapt }
+processResources {
+    filesMatching('META-INF/mods.toml') { expand file: [jarVersion: project.version], minecraftVersion: mcVersion, forgeVersion: targets[mcVersion] }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 17 }
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
+tasks.register('coreTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.nutant.enchantmentlevelswitcher.forge.CoreTest'
+}
+tasks.named('check') { dependsOn 'coreTest' }
+tasks.named('jar') { finalizedBy 'reobfJar' }
+
+tasks.named('processResources') { inputs.property 'modVersion', project.version }
