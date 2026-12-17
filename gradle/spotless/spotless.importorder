@@ -1,0 +1,8 @@
+#Organize Import Order
+#Adapted from GTOCore for Enchantment Editor
+0=dev.enchantmenteditor
+1=net
+3=
+4=java
+5=javax
+6=\#
