@@ -1,0 +1,74 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+    id 'com.diffplug.spotless' version '8.4.0'
+}
+
+group = 'io.github.nutant.enchantmentlevelswitcher'
+
+version = "1.21.1-26.12.1-neoforge"
+base { archivesName = 'EnchantmentLevelSwitcher' }
+jar { manifest.attributes('Implementation-Version': project.version) }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+}
+
+neoForge {
+    version = '21.1.234'
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        enchantmentlevelswitcher {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
+tasks.register('dataTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.nutant.enchantmentlevelswitcher.DataTest'
+}
+
+tasks.named('check') {
+    dependsOn 'dataTest'
+}
+
+tasks.named('processResources') {
+    inputs.property 'targetMinecraft', '1.21.1'
+    inputs.property 'targetLoader', '21.1.234'
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand minecraftVersion: '1.21.1', neoVersion: '21.1.234', file: [jarVersion: project.version]
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+spotless {
+    encoding 'UTF-8'
+    java {
+        target 'src/main/java/**/*.java', 'src/test/java/**/*.java'
+        toggleOffOn()
+        importOrderFile file('gradle/spotless/spotless.importorder')
+        removeUnusedImports 'cleanthat-javaparser-unnecessaryimport'
+        endWithNewline()
+        eclipse('4.31').configFile file('gradle/spotless/spotless.eclipseformat.xml')
+    }
+}
+
+tasks.named('processResources') { inputs.property 'modVersion', project.version }
