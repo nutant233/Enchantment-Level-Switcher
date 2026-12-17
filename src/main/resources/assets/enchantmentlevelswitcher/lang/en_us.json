@@ -1,0 +1,22 @@
+{
+ "tooltip.enchantmentlevelswitcher.conflict":"The enchantment has changed or its record is incomplete. Editing and restoring are disabled.",
+ "key.enchantmentlevelswitcher.open":"Open Enchantment Level Switcher",
+ "key.categories.enchantmentlevelswitcher":"Enchantment Level Switcher",
+ "screen.enchantmentlevelswitcher.title":"Enchantment Level Switcher",
+ "screen.enchantmentlevelswitcher.current":"Current (%s)",
+ "screen.enchantmentlevelswitcher.deleted":"Deleted / Restorable (%s)",
+ "screen.enchantmentlevelswitcher.normal":"Item enchantments",
+ "screen.enchantmentlevelswitcher.stored":"Stored enchantments",
+ "screen.enchantmentlevelswitcher.lower":"Lower 1",
+ "screen.enchantmentlevelswitcher.delete":"Delete",
+ "screen.enchantmentlevelswitcher.restore":"Restore",
+ "screen.enchantmentlevelswitcher.unknown":"Unknown enchantment; restore disabled",
+ "tooltip.enchantmentlevelswitcher.modified":"Modified by Enchantment Level Switcher:",
+ "key.categories.enchantmentlevelswitcher.switcher":"Enchantment Level Switcher",
+ "tooltip.enchantmentlevelswitcher.deleted":"Deleted: %s (original level %s)",
+ "tooltip.enchantmentlevelswitcher.restricted.curse":"Curses cannot be lowered, deleted or restored.",
+ "tooltip.enchantmentlevelswitcher.restricted.blacklist":"Blocked by the server blacklist.",
+ "tooltip.enchantmentlevelswitcher.restricted.whitelist":"Not allowed by the server whitelist.",
+ "tooltip.enchantmentlevelswitcher.restricted.unknown":"Unknown enchantment; editing is disabled.",
+ "tooltip.enchantmentlevelswitcher.entry":"%s: original %s → current %s"
+}
